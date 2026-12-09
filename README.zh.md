@@ -36,7 +36,7 @@ Trae（推荐）、Cursor、Windsurf，支持任意编程语言、任意测试�
 
 ### 2. 安装导入
 
-1. 下载本仓库 `skills/` 下的四个技能目录：`tdd/`、`implement/`、`code-review/`、`test-hallucination-guard/`（每个目录含 `SKILL.md` 及其附属文件）
+1. 下载本仓库 `skills/` 下的五个技能目录：`tdd/`、`implement/`、`code-review/`、`test-hallucination-guard/`、`manual-acceptance/`（每个目录含 `SKILL.md` 及其附属文件）
 2. 打开你的 Agent 配置面板，导入整套 Skill 包
 3. 在工单 / 任务开头，启用本套工作流
 
@@ -56,17 +56,24 @@ Trae（推荐）、Cursor、Windsurf，支持任意编程语言、任意测试�
 4. 修改完成自动执行【主测试 + 陷阱测试】双跑门禁
 5. 全部通过后，`code-review` 审计整个流程是否超预算、是否违规
 
-### 4. 目录产物说明（Agent 自动生成）
+### 4. 目录产物说明
 
 ```
-.scratch/<ticket-id>/
-├── plan.md      # 探索计划：读取目标、依赖、接缝猜想
-├── notes.md     # 审计台账：每一次文件读取、搜索记录，超预算说明
-├── fixes.md     # 修复清单：缺陷、文件、行号、修改方案（修复阶段唯一信源）
-├── main.xml     # 主测试报告
-├── trap.xml     # 陷阱（负向）测试报告
-└── runs.txt     # 测试执行日志
+.scratch/<feature>/
+├── slices/<NN-slug>/
+│   ├── plan.md      # 探索计划：读取目标、依赖、接缝猜想
+│   ├── notes.md     # 审计台账：每一次文件读取、搜索记录，超预算说明
+│   ├── fixes.md     # 修复清单：缺陷、文件、行号、修改方案（修复阶段唯一信源）
+│   └── gate/
+│       ├── main.xml # 主测试报告
+│       ├── trap.xml # 陷阱（负向）测试报告
+│       └── runs.txt # 测试执行日志
+└── acceptance/
+    ├── handbook.md  # 人工验收手册 —— 仅用户主动调用时生成，绝不自动
+    └── evidence/    # 截图、录屏、抓包等人工验收证据
 ```
+
+`acceptance/` 以上由工作流自动生成；`acceptance/handbook.md` 只在用户于一批工单完成后主动调用 `/manual-acceptance` 时出现。
 
 ## ⚙️ 参数调优说明
 
@@ -99,6 +106,7 @@ Trae（推荐）、Cursor、Windsurf，支持任意编程语言、任意测试�
 4. **修复阶段**：严格以 `fixes.md` 为清单；同文件、行号不相交缺陷可批量修改，其余串行；不重复校验缺陷真实性
 5. **Guard 护栏门禁阶段**：双跑测试、`tree_hash` 校验陷阱文件、独立盲审 Agent 校验，退出码为唯一判定标准
 6. **熔断触发**：达到失败阈值，停止自动修复，输出标准化报告交给人工介入
+7. **人工验收（仅在用户主动要求时）**：一批工单完成后，由你调用 `/manual-acceptance`，写出 `acceptance/handbook.md`——只保留必须由人观察判断的用例，含步骤与预期结果，已由门禁证明的部分不重复列。该技能绝不自动执行
 
 ## ⚠️ 已知局限 & 风险说明
 
@@ -114,11 +122,12 @@ Trae（推荐）、Cursor、Windsurf，支持任意编程语言、任意测试�
 | Skill 文件 | 来源 | 性质 |
 | --- | --- | --- |
 | `test-hallucination-guard` | **本项目原创** | 原创作品，核心机制为双跑门禁、退出码取证、`tree_hash` 陷阱完整性校验、独立盲审 Agent、负例配额与 trap 隔离协议 |
+| `manual-acceptance` | **本项目原创** | 原创作品，生成人工验收手册：排除并引用已自动化项，每条用例可追溯到工单准则，仅在用户明确要求时调用 |
 | `tdd` | Matt Pocock | 来自 Matt Pocock 的 skills 集合，**已做适应性调整** |
 | `implement` | Matt Pocock | 来自 Matt Pocock 的 skills 集合，**已做适应性调整** |
 | `code-review` | Matt Pocock | 来自 Matt Pocock 的 skills 集合，**已做适应性调整** |
 
-**`test-hallucination-guard` 为原创**：它把"测试全绿"这句声明变成可取证、可审计的门禁判断，是本套工作流的差异化核心，也是三份上游 Skill 之外的唯一新增护栏。
+**`test-hallucination-guard` 与 `manual-acceptance` 为原创**：前者把"测试全绿"这句声明变成可取证、可审计的门禁判断；后者把"工单都做完了"变成一份人能照着执行的手册，且不重复门禁已证明的内容。两者都是三份上游 Skill 之外的新增。
 
 `tdd`、`implement`、`code-review` 三份源自 Matt Pocock，在原始版本基础上做了以下适配改动：
 
