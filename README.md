@@ -36,7 +36,7 @@ Trae (recommended), Cursor, and Windsurf. Language- and framework-agnostic: pyte
 
 ### 2. Installation
 
-1. Download the four skill directories under `skills/` in this repository — `tdd/`, `implement/`, `code-review/`, `test-hallucination-guard/` — each containing a `SKILL.md` and its supporting files.
+1. Download the five skill directories under `skills/` in this repository — `tdd/`, `implement/`, `code-review/`, `test-hallucination-guard/`, `manual-acceptance/` — each containing a `SKILL.md` and its supporting files.
 2. Import the skill package through your agent's configuration panel.
 3. Enable the workflow at the start of a ticket or task.
 
@@ -56,17 +56,24 @@ Submit the ticket and observe:
 4. On completion the agent runs the two-run gate: main suite plus trap suite.
 5. Only after both pass does `code-review` audit whether the workflow stayed within budget and within the rules.
 
-### 4. Artifacts (generated automatically)
+### 4. Artifacts
 
 ```
-.scratch/<ticket-id>/
-├── plan.md      # Exploration plan: read targets, dependencies, seam hypotheses
-├── notes.md     # Audit log: every file read and search, plus any over-budget justification
-├── fixes.md     # Repair checklist: defect, file, line, fix (the single source of truth for repair)
-├── main.xml     # Main suite report
-├── trap.xml     # Trap (negative-case) suite report
-└── runs.txt     # Test run log
+.scratch/<feature>/
+├── slices/<NN-slug>/
+│   ├── plan.md      # Exploration plan: read targets, dependencies, seam hypotheses
+│   ├── notes.md     # Audit log: every file read and search, plus any over-budget justification
+│   ├── fixes.md     # Repair checklist: defect, file, line, fix (the single source of truth for repair)
+│   ├── gate/
+│   │   ├── main.xml # Main suite report
+│   │   ├── trap.xml # Trap (negative-case) suite report
+│   │   └── runs.txt # Test run log
+└── acceptance/
+    ├── handbook.md  # Manual acceptance handbook — user-invoked, not automatic
+    └── evidence/    # Screenshots, recordings, captured payloads
 ```
+
+Everything above `acceptance/` is generated automatically as the workflow runs. `acceptance/handbook.md` appears only when the user invokes `/manual-acceptance` after a batch of tickets.
 
 ## ⚙️ Tuning the thresholds
 
@@ -99,6 +106,7 @@ The full two-run gate is skipped automatically when the diff contains no executa
 4. **Repair** — work strictly from `fixes.md`. Findings in the same file with non-overlapping line ranges may be batched; everything else is serial. Do not re-verify reviewed findings.
 5. **Guard gate** — two-run tests, `tree_hash` verification of the trap files, independent blind review; the exit code is the sole criterion.
 6. **Circuit breaker** — on reaching the failure threshold, automated repair stops and a standardized report goes to a human.
+7. **Manual acceptance (on request only)** — after a batch of tickets, the user invokes `/manual-acceptance`; it writes `acceptance/handbook.md` with only the checks a person must perform by hand, steps and expected results included, everything the gate already proved excluded. It never runs automatically.
 
 ## ⚠️ Known limitations and risks
 
@@ -114,11 +122,12 @@ This skill set draws on two sources. Keep this notice when using or redistributi
 | Skill | Origin | Nature |
 | --- | --- | --- |
 | `test-hallucination-guard` | **Original work** | Original. Its core mechanisms are the two-run gate, exit-code evidence, `tree_hash` trap-integrity verification, an independent blind-review agent, a negative-case quota, and trap isolation |
+| `manual-acceptance` | **Original work** | Original. It produces the human-only acceptance handbook: automated checks are excluded and cited, every case traces to a ticket criterion, and it runs only on explicit user request |
 | `tdd` | Matt Pocock | From Matt Pocock's skill collection, **adapted** |
 | `implement` | Matt Pocock | From Matt Pocock's skill collection, **adapted** |
 | `code-review` | Matt Pocock | From Matt Pocock's skill collection, **adapted** |
 
-**`test-hallucination-guard` is original work.** It turns the claim "the tests pass" into a gate that can be evidenced and audited. That is the differentiating core of this workflow and the only guard added on top of the three upstream skills.
+**`test-hallucination-guard` and `manual-acceptance` are original work.** The first turns the claim "the tests pass" into a gate that can be evidenced and audited; the second turns "the tickets are done" into a handbook a person can actually execute, without re-listing what the gate already proved. Both are additions on top of the three upstream skills.
 
 `tdd`, `implement`, and `code-review` originate with Matt Pocock and were adapted from their original versions as follows:
 
